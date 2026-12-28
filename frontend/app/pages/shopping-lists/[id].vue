@@ -78,7 +78,7 @@
       :icon="$globals.icons.units"
       :title="$t('shopping-list.conversion-dialog-title')"
       :submit-text="$t('general.save')"
-      :submit-disabled="!canSaveConversion"
+      :submit-disabled="!canSaveConversion || conversionFormValid === false"
       :cancel-text="$t('general.close')"
       can-submit
       @submit="saveConversion"
@@ -95,17 +95,19 @@
         </p>
         <v-row dense>
           <v-col cols="5">
-            <v-number-input
-              v-model="conversionQuantity"
-              variant="underlined"
-              control-variant="hidden"
-              density="comfortable"
-              :label="$t('recipe.quantity')"
-              :min="0"
-              :precision="null"
-              hide-details
-              autofocus
-            />
+            <v-form v-model="conversionFormValid" @submit.prevent>
+              <BaseNumberInput
+                :key="conversionStep"
+                v-model="conversionQuantity"
+                variant="underlined"
+                hide-controls
+                density="comfortable"
+                :label="$t('recipe.quantity')"
+                :min="0"
+                hide-details="auto"
+                autofocus
+              />
+            </v-form>
           </v-col>
           <v-col cols="7">
             <v-select
@@ -605,6 +607,9 @@ const {
   saveConversion,
   skipConversion,
 } = shoppingListPage;
+
+// false while the quantity holds text it cannot read; the field then keeps its old value
+const conversionFormValid = ref<boolean | null>(null);
 
 const standardUnitOptions = useStandardUnitOptions();
 

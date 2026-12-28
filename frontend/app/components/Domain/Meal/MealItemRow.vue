@@ -29,16 +29,16 @@
             </v-chip>
           </div>
           <div class="d-flex flex-wrap align-center ga-2 mt-2">
-            <v-number-input
-              v-model="item.scale"
+            <BaseNumberInput
+              :model-value="item.scale"
               :label="$t('meal.scale')"
               class="scale-field"
               variant="outlined"
               density="compact"
-              control-variant="hidden"
-              :precision="null"
+              hide-controls
               :min="0"
-              hide-details
+              hide-details="auto"
+              @update:model-value="item.scale = $event ?? 0"
             />
             <v-btn
               v-if="item.itemType === 'recipe'"

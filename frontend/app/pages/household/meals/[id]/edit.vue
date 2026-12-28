@@ -9,72 +9,73 @@
       </template>
     </BasePageTitle>
 
-    <v-text-field
-      v-model="name"
-      :label="$t('meal.meal-name')"
-      variant="outlined"
-      density="compact"
-      :rules="[validators.required]"
-      autofocus
-    />
-    <v-textarea
-      v-model="description"
-      :label="$t('recipe.description')"
-      variant="outlined"
-      density="compact"
-      rows="2"
-      auto-grow
-    />
-    <v-number-input
-      v-model="servings"
-      :label="$t('recipe.servings')"
-      :hint="$t('meal.servings-hint')"
-      persistent-hint
-      variant="outlined"
-      density="compact"
-      :precision="null"
-      :min="0.25"
-      class="mb-6"
-    />
-
-    <div class="d-flex align-center mb-3">
-      <h3 class="text-h6">
-        {{ $t("meal.items") }}
-      </h3>
-      <v-spacer />
-      <MealAddItemMenu
-        :meals="otherMeals"
-        @add="items.push($event)"
+    <v-form v-model="formValid" @submit.prevent>
+      <v-text-field
+        v-model="name"
+        :label="$t('meal.meal-name')"
+        variant="outlined"
+        density="compact"
+        :rules="[validators.required]"
+        autofocus
       />
-    </div>
-
-    <p
-      v-if="!items.length"
-      class="text-medium-emphasis"
-    >
-      {{ $t("meal.no-items") }}
-    </p>
-
-    <VueDraggable
-      v-model="items"
-      handle=".handle"
-      :delay="250"
-      :delay-on-touch-only="true"
-      :animation="200"
-      ghost-class="ghost"
-    >
-      <MealItemRow
-        v-for="(item, index) in items"
-        :key="item.key"
-        v-model="items[index]"
-        :first="index === 0"
-        :last="index === items.length - 1"
-        :stale-ids="staleIdsByItem.get(item.id ?? '') ?? []"
-        @move-up="move(index, -1)"
-        @move-down="move(index, 1)"
-        @delete="items.splice(index, 1)"
+      <v-textarea
+        v-model="description"
+        :label="$t('recipe.description')"
+        variant="outlined"
+        density="compact"
+        rows="2"
+        auto-grow
       />
-    </VueDraggable>
+      <BaseNumberInput
+        v-model="servings"
+        :label="$t('recipe.servings')"
+        :hint="$t('meal.servings-hint')"
+        persistent-hint
+        variant="outlined"
+        density="compact"
+        :min="0.25"
+        class="mb-6"
+      />
+
+      <div class="d-flex align-center mb-3">
+        <h3 class="text-h6">
+          {{ $t("meal.items") }}
+        </h3>
+        <v-spacer />
+        <MealAddItemMenu
+          :meals="otherMeals"
+          @add="items.push($event)"
+        />
+      </div>
+
+      <p
+        v-if="!items.length"
+        class="text-medium-emphasis"
+      >
+        {{ $t("meal.no-items") }}
+      </p>
+
+      <VueDraggable
+        v-model="items"
+        handle=".handle"
+        :delay="250"
+        :delay-on-touch-only="true"
+        :animation="200"
+        ghost-class="ghost"
+      >
+        <MealItemRow
+          v-for="(item, index) in items"
+          :key="item.key"
+          v-model="items[index]!"
+          :first="index === 0"
+          :last="index === items.length - 1"
+          :stale-ids="staleIdsByItem.get(item.id ?? '') ?? []"
+          @move-up="move(index, -1)"
+          @move-down="move(index, 1)"
+          @delete="items.splice(index, 1)"
+        />
+      </VueDraggable>
+    </v-form>
 
     <v-alert
       v-if="items.some(candidate => !isComplete(candidate))"
@@ -141,8 +142,10 @@ const staleIdsByItem = ref(new Map<string, string[]>());
 const { meals: allMeals, refresh: refreshMeals } = useMeals();
 const otherMeals = computed(() => allMeals.value.filter(meal => meal.id !== mealId));
 
+// false while a number field holds text it cannot read; the field then keeps its old value
+const formValid = ref<boolean | null>(null);
 const canSave = computed(() =>
-  !!name.value.trim() && !!servings.value && servings.value > 0 && items.value.every(isComplete),
+  formValid.value !== false && !!name.value.trim() && !!servings.value && servings.value > 0 && items.value.every(isComplete),
 );
 
 async function load() {

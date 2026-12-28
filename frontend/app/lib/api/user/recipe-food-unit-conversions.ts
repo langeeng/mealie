@@ -9,6 +9,6 @@ const routes = {
 };
 
 export class FoodUnitConversionAPI extends BaseCRUDAPI<FoodUnitConversionCreate, FoodUnitConversionOut> {
-  baseRoute: string = routes.conversions;
-  itemRoute = routes.conversionsId;
+  override baseRoute: string = routes.conversions;
+  override itemRoute = routes.conversionsId;
 }

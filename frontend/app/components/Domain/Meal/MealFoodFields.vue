@@ -13,17 +13,16 @@
       hide-details
       :autofocus="autofocus"
     />
-    <v-number-input
+    <BaseNumberInput
       v-model="model.quantity"
       :label="$t('recipe.quantity')"
       class="quantity-field"
       variant="outlined"
       density="compact"
-      control-variant="hidden"
-      :precision="null"
+      hide-controls
       :min="0"
       :error="quantityError"
-      hide-details
+      hide-details="auto"
     />
     <v-autocomplete
       v-model="model.unitId"
