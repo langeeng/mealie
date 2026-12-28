@@ -333,7 +333,7 @@
   },
   "meal": {
     "meals": "Måltider",
-    "meals-description": "Et måltid samler opskrifter, ingredienser og noter, så du kan planlægge, lave mad og handle ind til dem samlet.",
+    "meals-description": "Et måltid samler opskrifter, ingredienser og noter, så du kan planlægge, lave og købe ind til det hele på én gang.",
     "meal": "Måltid",
     "search-meals": "Søg i måltider",
     "no-meals": "Du har ingen måltider endnu. Opret et for at samle opskrifter og ingredienser.",
@@ -364,22 +364,22 @@
     "added": "Tilføjet",
     "changed": "Ændret",
     "removed": "Fjernet",
-    "swap": "Byt",
-    "swap-for": "Byt til",
+    "swap": "Byt ud",
+    "swap-for": "Byt ud med",
     "instead-of": "i stedet for {name}",
     "remove": "Fjern",
     "restore": "Gendan",
     "add-ingredient": "Tilføj ingrediens",
     "stale-changes": "Ændringer, der ikke længere gælder",
-    "stale-changes-hint": "Disse ændringer henviser til en ingrediens, der ikke findes længere. De gemmes, indtil du kasserer dem.",
+    "stale-changes-hint": "Disse ændringer henviser til en ingrediens, der ikke længere findes. De gemmes, indtil du kasserer dem.",
     "discard": "Kassér",
     "op-remove": "Fjern",
     "op-set_quantity": "Ændr mængde",
-    "op-replace": "Byt",
+    "op-replace": "Byt ud",
     "op-add": "Tilføj",
     "other-foods": "Andre ingredienser",
     "add-to-list": "Tilføj til indkøbsliste",
-    "add-to-list-servings": "{name} til {count} portioner kommer på den liste, du vælger.",
+    "add-to-list-servings": "{name} ({count} portioner) kommer på den liste, du vælger.",
     "added-to-list": "Måltidet er tilføjet til indkøbslisten",
     "remove-from-list": "Fjern fra liste"
   },
@@ -611,7 +611,7 @@
     "section-title": "Sektionstitel",
     "servings": "Portioner",
     "serves-amount": "{amount} portioner",
-    "show-by-weight": "Vis i vægt",
+    "show-by-weight": "Vis som vægt",
     "show-nutrition-values": "Vis ernæringstabel",
     "sodium-content": "Salt",
     "step-index": "Trin: {step}",
@@ -964,9 +964,9 @@
     "more-options": "Flere valgmuligheder",
     "fewer-options": "Færre valgmuligheder",
     "save-as-new-food": "Gem \"{text}\" som en ny ingrediens",
-    "combine-banner": "Nogle elementer kan lægges sammen",
+    "combine-banner": "Nogle varer kan lægges sammen",
     "combine-banner-action": "Tilføj omregninger",
-    "conversion-dialog-title": "Læg elementer sammen",
+    "conversion-dialog-title": "Læg varer sammen",
     "conversion-progress": "{current} af {total}",
     "conversion-question": "Hvor meget er 1 {unit} {food}?",
     "conversion-question-no-unit": "Hvor meget er 1 {food}?",
@@ -1110,7 +1110,7 @@
       "substitution-dialog-text": "Foreslå ingredienser, der kan benyttes i stedet for {food}. En erstatningsterm kan være en ingrediens, en note, eller begge.",
       "reverse-substitution-add": "Benyt også  {food} i stedet for {substitute}",
       "shopping-unit": "Indkøbsenhed",
-      "shopping-unit-hint": "Elementer med denne ingrediens omregnes til denne enhed på indkøbslister, når enhederne kan omregnes."
+      "shopping-unit-hint": "Varer med denne ingrediens omregnes til denne enhed på indkøbslister, når enhederne kan omregnes."
     },
     "units": {
       "seed-dialog-text": "Opret standardenheder i dit sprog.",
@@ -1142,12 +1142,12 @@
       }
     },
     "food-unit-conversions": {
-      "title": "Omregning af ingredienser",
+      "title": "Enhedsomregning for ingredienser",
       "create": "Opret omregning",
       "edit": "Rediger omregning",
       "piece": "Stk. (ingen enhed)",
-      "unit-hint": "Lad feltet være tomt for et stk. af ingrediensen, som 1 løg.",
-      "seed-dialog-text": "Opret typiske vægte for almindelige ingredienser, som 1 fed hvidløg eller 1 løg, i dit sprog. Omregninger, du allerede har, bevares."
+      "unit-hint": "Lad feltet være tomt for 1 stk. af ingrediensen, f.eks. 1 løg.",
+      "seed-dialog-text": "Opret typiske vægte for almindelige ingredienser, f.eks. 1 fed hvidløg eller 1 løg, på dit sprog. Omregninger, du allerede har, bevares."
     },
     "labels": {
       "edit-label": "Redigér etiket",
