@@ -6,202 +6,203 @@
     :submit-text="$t('general.save')"
     width="760"
     can-submit
-    :submit-disabled="hasInvalidRows"
+    :submit-disabled="hasInvalidRows || formValid === false"
     disable-submit-on-enter
     @submit="save"
   >
     <v-card-text>
-      <p class="text-body-2 text-medium-emphasis mb-4">
-        {{ hint ?? $t("meal.customise-hint") }}
-      </p>
+      <v-form v-model="formValid" @submit.prevent>
+        <p class="text-body-2 text-medium-emphasis mb-4">
+          {{ hint ?? $t("meal.customise-hint") }}
+        </p>
 
-      <v-card
-        v-for="row in existingRows"
-        :key="row.key"
-        variant="outlined"
-        class="pa-3 mb-2"
-        :data-testid="`change-row-${row.key}`"
-      >
-        <div class="d-flex flex-wrap align-center ga-2">
-          <div class="flex-grow-1">
-            <span
-              class="font-weight-medium"
-              :class="{ 'text-decoration-line-through text-medium-emphasis': row.removed }"
-            >
-              {{ rowTitle(row) }}
-            </span>
-            <v-chip
-              v-if="row.removed"
-              size="x-small"
-              color="error"
-              class="ml-2"
-            >
-              {{ $t("meal.removed") }}
-            </v-chip>
-            <v-chip
-              v-else-if="isTouched(row)"
-              size="x-small"
-              color="primary"
-              class="ml-2"
-            >
-              {{ $t("meal.changed") }}
-            </v-chip>
-            <div
-              v-if="swappedFrom(row)"
-              class="text-caption text-medium-emphasis"
-            >
-              {{ $t("meal.instead-of", { name: swappedFrom(row) }) }}
+        <v-card
+          v-for="row in existingRows"
+          :key="row.key"
+          variant="outlined"
+          class="pa-3 mb-2"
+          :data-testid="`change-row-${row.key}`"
+        >
+          <div class="d-flex flex-wrap align-center ga-2">
+            <div class="flex-grow-1">
+              <span
+                class="font-weight-medium"
+                :class="{ 'text-decoration-line-through text-medium-emphasis': row.removed }"
+              >
+                {{ rowTitle(row) }}
+              </span>
+              <v-chip
+                v-if="row.removed"
+                size="x-small"
+                color="error"
+                class="ml-2"
+              >
+                {{ $t("meal.removed") }}
+              </v-chip>
+              <v-chip
+                v-else-if="isTouched(row)"
+                size="x-small"
+                color="primary"
+                class="ml-2"
+              >
+                {{ $t("meal.changed") }}
+              </v-chip>
+              <div
+                v-if="swappedFrom(row)"
+                class="text-caption text-medium-emphasis"
+              >
+                {{ $t("meal.instead-of", { name: swappedFrom(row) }) }}
+              </div>
             </div>
+            <v-btn
+              v-if="!row.removed"
+              size="small"
+              variant="text"
+              :prepend-icon="$globals.icons.swapHorizontal"
+              @click="toggleSwap(row.key)"
+            >
+              {{ $t("meal.swap") }}
+            </v-btn>
+            <v-btn
+              size="small"
+              variant="text"
+              :color="row.removed ? undefined : 'error'"
+              :prepend-icon="row.removed ? $globals.icons.undo : $globals.icons.delete"
+              @click="row.removed = !row.removed"
+            >
+              {{ row.removed ? $t("meal.restore") : $t("meal.remove") }}
+            </v-btn>
           </div>
-          <v-btn
-            v-if="!row.removed"
-            size="small"
-            variant="text"
-            :prepend-icon="$globals.icons.swapHorizontal"
-            @click="toggleSwap(row.key)"
-          >
-            {{ $t("meal.swap") }}
-          </v-btn>
-          <v-btn
-            size="small"
-            variant="text"
-            :color="row.removed ? undefined : 'error'"
-            :prepend-icon="row.removed ? $globals.icons.undo : $globals.icons.delete"
-            @click="row.removed = !row.removed"
-          >
-            {{ row.removed ? $t("meal.restore") : $t("meal.remove") }}
-          </v-btn>
-        </div>
 
-        <template v-if="!row.removed">
-          <v-autocomplete
-            v-if="swapping.has(row.key)"
-            :model-value="row.foodId"
-            :items="foods"
-            item-title="name"
-            item-value="id"
-            :custom-filter="normalizeFilter"
-            :label="$t('meal.swap-for')"
-            class="mt-2"
-            variant="outlined"
-            density="compact"
-            autofocus
-            hide-details
-            @update:model-value="swapTo(row, $event)"
-          />
-          <div class="d-flex ga-2 mt-2">
-            <v-number-input
-              v-model="row.quantity"
-              :label="$t('recipe.quantity')"
-              class="quantity-field"
-              variant="outlined"
-              density="compact"
-              control-variant="hidden"
-              :precision="null"
-              :min="0"
-              :error="isInvalid(row)"
-              hide-details
-            />
-            <!-- a change cannot clear a unit the recipe has, so only a line without one offers to -->
+          <template v-if="!row.removed">
             <v-autocomplete
-              v-model="row.unitId"
-              :items="units"
+              v-if="swapping.has(row.key)"
+              :model-value="row.foodId"
+              :items="foods"
               item-title="name"
               item-value="id"
               :custom-filter="normalizeFilter"
-              :label="$t('recipe.unit')"
-              class="flex-grow-1"
+              :label="$t('meal.swap-for')"
+              class="mt-2"
               variant="outlined"
               density="compact"
-              :clearable="!row.base?.unitId"
+              autofocus
               hide-details
+              @update:model-value="swapTo(row, $event)"
             />
-          </div>
-        </template>
-      </v-card>
+            <div class="d-flex ga-2 mt-2">
+              <BaseNumberInput
+                v-model="row.quantity"
+                :label="$t('recipe.quantity')"
+                class="quantity-field"
+                variant="outlined"
+                density="compact"
+                hide-controls
+                :min="0"
+                :error="isInvalid(row)"
+                hide-details="auto"
+              />
+              <!-- a change cannot clear a unit the recipe has, so only a line without one offers to -->
+              <v-autocomplete
+                v-model="row.unitId"
+                :items="units"
+                item-title="name"
+                item-value="id"
+                :custom-filter="normalizeFilter"
+                :label="$t('recipe.unit')"
+                class="flex-grow-1"
+                variant="outlined"
+                density="compact"
+                :clearable="!row.base?.unitId"
+                hide-details
+              />
+            </div>
+          </template>
+        </v-card>
 
-      <v-card
-        v-for="row in addedRows"
-        :key="row.key"
-        variant="outlined"
-        color="primary"
-        class="pa-3 mb-2"
-        :data-testid="`added-row-${row.key}`"
-      >
-        <div class="d-flex align-center ga-2 mb-2">
-          <v-chip
-            size="x-small"
-            color="primary"
-          >
-            {{ $t("meal.added") }}
-          </v-chip>
-          <v-spacer />
+        <v-card
+          v-for="row in addedRows"
+          :key="row.key"
+          variant="outlined"
+          color="primary"
+          class="pa-3 mb-2"
+          :data-testid="`added-row-${row.key}`"
+        >
+          <div class="d-flex align-center ga-2 mb-2">
+            <v-chip
+              size="x-small"
+              color="primary"
+            >
+              {{ $t("meal.added") }}
+            </v-chip>
+            <v-spacer />
+            <v-btn
+              size="small"
+              variant="text"
+              color="error"
+              :prepend-icon="$globals.icons.delete"
+              @click="deleteAdded(row.key)"
+            >
+              {{ $t("general.delete") }}
+            </v-btn>
+          </div>
+          <MealFoodFields
+            :model-value="row"
+            :quantity-error="isInvalid(row)"
+          />
+        </v-card>
+
+        <div class="d-flex flex-wrap ga-2 mt-3">
           <v-btn
-            size="small"
-            variant="text"
-            color="error"
-            :prepend-icon="$globals.icons.delete"
-            @click="deleteAdded(row.key)"
+            variant="tonal"
+            color="primary"
+            :prepend-icon="$globals.icons.createAlt"
+            @click="addIngredient"
           >
-            {{ $t("general.delete") }}
+            {{ $t("meal.add-ingredient") }}
+          </v-btn>
+          <v-btn
+            variant="text"
+            :prepend-icon="$globals.icons.undo"
+            :disabled="!hasChanges"
+            @click="reset"
+          >
+            {{ $t("general.reset") }}
           </v-btn>
         </div>
-        <MealFoodFields
-          :model-value="row"
-          :quantity-error="isInvalid(row)"
-        />
-      </v-card>
 
-      <div class="d-flex flex-wrap ga-2 mt-3">
-        <v-btn
-          variant="tonal"
-          color="primary"
-          :prepend-icon="$globals.icons.createAlt"
-          @click="addIngredient"
+        <div
+          v-if="stale.length"
+          class="mt-6"
         >
-          {{ $t("meal.add-ingredient") }}
-        </v-btn>
-        <v-btn
-          variant="text"
-          :prepend-icon="$globals.icons.undo"
-          :disabled="!hasChanges"
-          @click="reset"
-        >
-          {{ $t("general.reset") }}
-        </v-btn>
-      </div>
-
-      <div
-        v-if="stale.length"
-        class="mt-6"
-      >
-        <div class="text-subtitle-1">
-          {{ $t("meal.stale-changes") }}
-        </div>
-        <p class="text-body-2 text-medium-emphasis mb-2">
-          {{ $t("meal.stale-changes-hint") }}
-        </p>
-        <v-list
-          density="compact"
-          class="py-0"
-        >
-          <v-list-item
-            v-for="change in stale"
-            :key="change.id"
-            :title="staleTitle(change)"
+          <div class="text-subtitle-1">
+            {{ $t("meal.stale-changes") }}
+          </div>
+          <p class="text-body-2 text-medium-emphasis mb-2">
+            {{ $t("meal.stale-changes-hint") }}
+          </p>
+          <v-list
+            density="compact"
+            class="py-0"
           >
-            <template #append>
-              <v-btn
-                size="small"
-                variant="text"
-                @click="discard(change)"
-              >
-                {{ $t("meal.discard") }}
-              </v-btn>
-            </template>
-          </v-list-item>
-        </v-list>
-      </div>
+            <v-list-item
+              v-for="change in stale"
+              :key="change.id"
+              :title="staleTitle(change)"
+            >
+              <template #append>
+                <v-btn
+                  size="small"
+                  variant="text"
+                  @click="discard(change)"
+                >
+                  {{ $t("meal.discard") }}
+                </v-btn>
+              </template>
+            </v-list-item>
+          </v-list>
+        </div>
+      </v-form>
     </v-card-text>
   </BaseDialog>
 </template>
@@ -265,6 +266,8 @@ watch(open, (isOpen) => {
 
 const existingRows = computed(() => rows.value.filter(row => !row.added));
 const addedRows = computed(() => rows.value.filter(row => row.added));
+// false while a number field holds text it cannot read; the field then keeps its old value
+const formValid = ref<boolean | null>(null);
 const hasInvalidRows = computed(() => rows.value.some(isInvalid));
 const hasChanges = computed(() => rows.value.some(isTouched) || stale.value.length > 0);
 

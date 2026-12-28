@@ -11,8 +11,8 @@ const routes = {
 };
 
 export class MealAPI extends BaseCRUDAPI<MealCreate, MealOut, MealUpdate> {
-  baseRoute: string = routes.meals;
-  itemRoute = routes.mealsId;
+  override baseRoute: string = routes.meals;
+  override itemRoute = routes.mealsId;
 
   /** The meal's recipes, foods and notes scaled to `servings`; with `planEntryId`, with that day's changes. */
   async getExpanded(id: string, params: { servings?: number; planEntryId?: number } = {}) {

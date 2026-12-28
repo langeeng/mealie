@@ -20,16 +20,13 @@
     </BasePageTitle>
 
     <div class="d-flex flex-wrap align-center justify-center ga-3 my-4">
-      <v-number-input
+      <BaseNumberInput
         v-model="servings"
         :label="$t('recipe.servings')"
-        control-variant="split"
         variant="outlined"
         density="compact"
-        :precision="null"
         :min="0.25"
-        :step="1"
-        hide-details
+        hide-details="auto"
         style="max-width: 12rem"
         data-testid="meal-servings"
       />

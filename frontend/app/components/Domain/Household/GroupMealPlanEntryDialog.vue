@@ -92,19 +92,20 @@
             edit-scale
           />
 
-          <v-number-input
-            v-if="isMeal && meal"
-            v-model="mealServings"
-            class="mt-4"
-            :label="$t('recipe.servings')"
-            :hint="$t('meal.servings-hint')"
-            persistent-hint
-            control-variant="split"
-            variant="outlined"
-            :precision="null"
-            :min="0.25"
-            data-testid="meal-servings"
-          />
+          <v-form v-model="formValid" @submit.prevent>
+            <BaseNumberInput
+              v-if="isMeal && meal"
+              :model-value="mealServings"
+              class="mt-4"
+              :label="$t('recipe.servings')"
+              :hint="$t('meal.servings-hint')"
+              persistent-hint
+              variant="outlined"
+              :min="0.25"
+              data-testid="meal-servings"
+              @update:model-value="mealServings = $event ?? 0"
+            />
+          </v-form>
         </v-col>
 
         <!-- both modes fill the same pane, so the dialog doesn't resize when switching between them -->
@@ -261,6 +262,8 @@ const recipe = ref<RecipeSummary | null>(null);
 const recipeScale = ref(1);
 const meal = ref<MealSummary | null>(null);
 const mealServings = ref(1);
+// false while a number field holds text it cannot read; the field then keeps its old value
+const formValid = ref<boolean | null>(null);
 const title = ref("");
 const text = ref("");
 const ignoreRules = ref(false);
@@ -315,7 +318,7 @@ const submitDisabled = computed(() => {
   if (isRecipe.value) {
     return !recipe.value;
   }
-  return isMeal.value ? !meal.value || !(mealServings.value > 0) : !title.value.trim();
+  return isMeal.value ? !meal.value || !(mealServings.value > 0) || formValid.value === false : !title.value.trim();
 });
 
 function parseEntryDate(date: string) {
